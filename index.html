@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#f7f4ec">
+<title>摄生育德 · 打开小程序</title>
+<style>
+  :root{--ink:#1c1a16;--gold:#b8965a;--paper:#f7f4ec;--muted:#7a7264;--line:#e3dccb}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 22px}
+  .card{width:100%;max-width:420px;text-align:center}
+  .brand{font-size:15px;letter-spacing:.35em;color:var(--gold);margin-bottom:26px}
+  .name{font-size:26px;font-weight:600;line-height:1.45;margin:0 0 10px}
+  .price{font-size:18px;color:var(--muted);margin-bottom:34px}
+  .btn{display:block;width:100%;padding:18px 0;border-radius:14px;background:#22a75a;color:#fff;
+    font-size:19px;font-weight:600;text-decoration:none;letter-spacing:.05em}
+  .btn:active{opacity:.86}
+  .sub{margin-top:18px;font-size:13px;line-height:1.8;color:var(--muted)}
+  .rule{height:1px;background:var(--line);margin:30px 0}
+  .list a{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:15px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:16px}
+  .list a:last-child{border-bottom:none}
+  .list .p{color:var(--muted);font-size:14px;white-space:nowrap}
+  .foot{margin-top:26px;font-size:12px;color:var(--muted)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">摄 生 育 德</div>
+
+  <div id="product" class="hidden">
+    <h1 class="name" id="pname"></h1>
+    <div class="price" id="pprice"></div>
+    <a class="btn" id="openbtn" href="#">打开微信小程序</a>
+    <div class="sub">点上面按钮 → 自动跳到微信里这个商品。<br>没反应？先确认手机装了微信；也可以微信搜「摄生育德」。</div>
+  </div>
+
+  <div id="home">
+    <div class="list" id="list"></div>
+    <div class="rule"></div>
+    <div class="sub">点商品名，进微信小程序查看。</div>
+  </div>
+
+  <div class="foot">溯光公益 · 摄生育德</div>
+</div>
+
+<script>
+var APPID = "wx3f00b1e1cf5bd3a4";
+var PAGE = "pages/goods/goods";
+var ITEMS = [
+  {id:"447323", name:"红buff~~", price:"¥120"},
+  {id:"530594", name:"一对一【包括不限于练功】", price:"¥3000"},
+  {id:"284635", name:"祛湿健脾泡脚包", price:"¥79"},
+  {id:"286215", name:"定神清净线香", price:"¥69"},
+  {id:"404646", name:"龙曜助胆线香", price:"¥89"},
+  {id:"428973", name:"道家古法散瘀茶", price:"¥48"},
+  {id:"284839", name:"站桩学员纠桩架", price:"¥100"}
+];
+
+function scheme(id){
+  return "weixin://dl/business/?appid=" + APPID +
+         "&path=" + PAGE +
+         "&query=id%3D" + encodeURIComponent(id) +
+         "&env_version=release";
+}
+
+function find(id){
+  for (var i=0;i<ITEMS.length;i++) if (ITEMS[i].id === id) return ITEMS[i];
+  return null;
+}
+
+var q = new URLSearchParams(location.search);
+var id = (q.get("id") || "").replace(/[^0-9A-Za-z]/g,"");
+var item = id ? find(id) : null;
+
+if (item) {
+  document.getElementById("product").classList.remove("hidden");
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("pname").textContent = item.name;
+  document.getElementById("pprice").textContent = item.price;
+  document.getElementById("openbtn").href = scheme(item.id);
+} else {
+  var box = document.getElementById("list");
+  ITEMS.forEach(function(it){
+    var a = document.createElement("a");
+    a.href = "?id=" + it.id;
+    var n = document.createElement("span"); n.textContent = it.name;
+    var p = document.createElement("span"); p.className = "p"; p.textContent = it.price;
+    a.appendChild(n); a.appendChild(p);
+    box.appendChild(a);
+  });
+}
+</script>
+</body>
+</html>
